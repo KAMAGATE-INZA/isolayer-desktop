@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IsoLayer - Outil de Sécurité Avancé</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <header class="app-header">
+        <div class="logo">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#00d4aa"/>
+                <path d="M2 17L12 22L22 17" stroke="#00d4aa" stroke-width="2"/>
+                <path d="M2 12L12 17L22 12" stroke="#00d4aa" stroke-width="2"/>
+            </svg>
+            <h1>IsoLayer</h1>
+        </div>
+        <p class="subtitle">Scanner de sécurité avancé pour URLs</p>
+    </header>
+
+    <nav class="tabs">
+        <button class="tab-btn active" data-tab="scan">Scan</button>
+        <button class="tab-btn" data-tab="quarantine">Quarantaine</button>
+        <button class="tab-btn" data-tab="reports">Rapports</button>
+    </nav>
+
+    <main class="app-main">
+        <section id="scan" class="tab-content active">
+            <div class="input-group">
+                <label for="url-input" class="input-label">Entrez une URL à scanner :</label>
+                <input id="url-input" type="url" placeholder="ex: google.com" required />
+                <button id="scan-btn" class="btn btn-primary">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M21 21L16.5 16.5M19 11C19 15.4183 15.4183 19 11 19C6.58172 19 3 15.4183 3 11C3 6.58172 6.58172 3 11 3C15.4183 3 19 6.58172 19 11Z" stroke="currentColor" stroke-width="2"/>
+                    </svg>
+                    Scanner
+                </button>
+            </div>
+            <div id="loader" class="loader" style="display: none;">
+                <div class="spinner"></div>
+                <p>Analyse en cours...</p>
+            </div>
+            <div id="dashboard" class="dashboard" style="display: none;">
+                <div class="dashboard-header">
+                    <h2>Rapport de Scan</h2>
+                </div>
+                <div class="dashboard-content">
+                    <p id="message" class="message"></p>
+                    <button id="kill-btn" class="btn btn-danger">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2"/>
+                        </svg>
+                        Tout Fermer
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="quarantine" class="tab-content">
+            <h2>Gestion de la Quarantaine</h2>
+            <button id="refresh-quarantine" class="btn btn-secondary">Actualiser</button>
+            <ul id="quarantine-list" class="list"></ul>
+        </section>
+
+        <section id="reports" class="tab-content">
+            <h2>Rapports Détaillés</h2>
+            <button id="refresh-reports" class="btn btn-secondary">Actualiser</button>
+            <ul id="reports-list" class="list"></ul>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <p>&copy; 2024 IsoLayer. Outil de sécurité..</p>
+    </footer>
+
+    <script type="module" src="/main.js" defer></script>
