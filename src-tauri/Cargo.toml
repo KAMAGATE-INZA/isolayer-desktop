@@ -28,4 +28,5 @@ base64 = "0.22.1"
 url = "2.5.8"
 sha2 = "0.10.9"
 hex = "0.4.3"
+tauri-plugin-deep-link = "2.4.6"
 

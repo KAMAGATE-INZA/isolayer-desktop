@@ -232,6 +232,144 @@ chargerQuarantaine();
         tabReports.addEventListener("click", chargerRapports);
     }
 
+    // --- 6. GESTION DES PARAMÈTRES ---
+    const apiKeyInput = document.getElementById("api-key-input");
+    const btnSaveSettings = document.getElementById("save-settings-btn");
+    const btnClearData = document.getElementById("clear-data-btn");
+
+    // Charger la clé au démarrage
+    async function chargerSettings() {
+        try {
+            const settings = await invoke("charger_parametres");
+            if (apiKeyInput && settings.api_key) {
+                apiKeyInput.value = settings.api_key;
+            }
+        } catch (e) {
+            console.error("Erreur settings:", e);
+        }
+    }
+    chargerSettings();
+
+    // Sauvegarder (Version avec Feedback Visuel)
+    if (btnSaveSettings) {
+        btnSaveSettings.addEventListener("click", async () => {
+            const key = apiKeyInput.value.trim();
+            if (!key) { 
+                alert("La clé ne peut pas être vide."); 
+                return; 
+            }
+            
+            // On désactive le bouton pour éviter le double-clic
+            btnSaveSettings.disabled = true;
+            const originalText = btnSaveSettings.textContent;
+            btnSaveSettings.textContent = "Enregistrement...";
+
+            try {
+                // Appel à Rust
+                await invoke("sauvegarder_parametres", { apiKey: key });
+                
+                // ✅ SUCCÈS VISUEL
+                btnSaveSettings.textContent = "✅ Sauvegardé !";
+                btnSaveSettings.style.backgroundColor = "#00d4aa"; // Vert IsoLayer
+                btnSaveSettings.style.color = "#000";
+
+                // Après 2 secondes, on remet le bouton comme avant
+                setTimeout(() => {
+                    btnSaveSettings.textContent = originalText;
+                    btnSaveSettings.style.backgroundColor = ""; // Revient à la couleur CSS par défaut
+                    btnSaveSettings.style.color = "";
+                    btnSaveSettings.disabled = false;
+                }, 2000);
+
+            } catch (e) { 
+                // ❌ ERREUR
+                console.error(e);
+                btnSaveSettings.textContent = "❌ Erreur";
+                btnSaveSettings.style.backgroundColor = "#ff4757";
+                setTimeout(() => {
+                    btnSaveSettings.textContent = originalText;
+                    btnSaveSettings.style.backgroundColor = "";
+                    btnSaveSettings.disabled = false;
+                }, 2000);
+            }
+        });
+    }
+
+    // Vider historique (Version "Double-Clic de Sécurité")
+    if (btnClearData) {
+        let confirmationEnCours = false;
+        let originalText = btnClearData.textContent;
+
+        btnClearData.addEventListener("click", async () => {
+            // ÉTAPE 1 : DEMANDE DE CONFIRMATION
+            if (!confirmationEnCours) {
+                confirmationEnCours = true;
+                btnClearData.textContent = "⚠️ Sûr ? Cliquez encore";
+                btnClearData.style.backgroundColor = "#ff9f43"; // Orange Avertissement
+                btnClearData.style.color = "#000";
+
+                // Si l'utilisateur ne clique pas, on annule au bout de 3 secondes
+                setTimeout(() => {
+                    confirmationEnCours = false;
+                    btnClearData.textContent = originalText;
+                    btnClearData.style.backgroundColor = ""; // Retour couleur CSS
+                    btnClearData.style.color = "";
+                }, 3000);
+                return;
+            }
+
+            // ÉTAPE 2 : ACTION RÉELLE (Au 2ème clic)
+            try {
+                // Appel Rust
+                await invoke("vider_donnees");
+                
+                // Feedback Visuel
+                btnClearData.textContent = "🗑️ Historique Effacé !";
+                btnClearData.style.backgroundColor = "#00d4aa"; // Vert Succès
+                btnClearData.style.color = "#000";
+
+                // On vide visuellement la liste si on est sur l'onglet Rapports
+                const reportList = document.getElementById("reports-list");
+                if (reportList) {
+                    reportList.innerHTML = '<li style="text-align:center; color:#888;">Aucun scan enregistré.</li>';
+                }
+
+                // Reset du bouton après 2 secondes
+                setTimeout(() => {
+                    confirmationEnCours = false;
+                    btnClearData.textContent = originalText;
+                    btnClearData.style.backgroundColor = "";
+                    btnClearData.style.color = "";
+                }, 2000);
+
+            } catch (e) { 
+                console.error(e);
+                btnClearData.textContent = "❌ Erreur";
+                btnClearData.style.backgroundColor = "#ff4757";
+            }
+        });
+    }
+
+// --- 7. ÉCOUTEUR DE LIENS EXTERNES (DEEP LINK) ---
+    await listen('demande-scan-externe', (event) => {
+        console.log("🔗 Lien externe reçu :", event.payload);
+        
+        const urlRecue = event.payload; // ex: "google.com"
+        
+        // 1. On remplit le champ
+        if (inputUrl) {
+            inputUrl.value = urlRecue;
+        }
+
+        // 2. On simule un clic sur le bouton SCAN
+        if (btnScan) {
+            console.log("🤖 Lancement automatique du scan...");
+            btnScan.click();
+        }
+        
+        // 3. On met la fenêtre au premier plan (optionnel, géré par l'OS)
+    });
+
 // --- 5. ÉCOUTEUR GLOBAL (RADAR) ---
 await listen('fichier-recu', (event) => {
         console.log("📦 Événement fichier-recu reçu :", event.payload);
